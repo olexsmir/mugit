@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	securejoin "github.com/cyphar/filepath-securejoin"
+	"olexsmir.xyz/mugit/internal/securejoin"
 )
 
 func ResolveName(name string) string {
