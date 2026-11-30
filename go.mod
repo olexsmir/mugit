@@ -6,14 +6,13 @@ require (
 	github.com/bluekeyes/go-gitdiff v0.8.1
 	github.com/go-git/go-git/v5 v5.17.1
 	github.com/rogpeppe/go-internal v1.14.1
-	github.com/urfave/cli/v3 v3.7.0
 	github.com/yuin/goldmark v1.7.16
 	github.com/yuin/goldmark-emoji v1.0.6
 	gitlab.com/staticnoise/goldmark-callout v0.0.0-20240609120641-6366b799e4ab
 	golang.org/x/crypto v0.48.0
 	golang.org/x/sync v0.19.0
 	gopkg.in/yaml.v2 v2.4.0
-	olexsmir.xyz/x v0.2.0
+	olexsmir.xyz/x v0.4.0
 )
 
 require (

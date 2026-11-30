@@ -117,7 +117,7 @@ func TestScript(t *testing.T) {
 
 	sshWrapperContent := fmt.Sprintf(`#!/bin/sh
 export SSH_ORIGINAL_COMMAND="$2"
-exec %s shell -c %s`, mugitBin, configPath)
+exec %s --config %s shell`, mugitBin, configPath)
 
 	testscript.Run(t, testscript.Params{
 		Dir: "testscript",
@@ -182,7 +182,7 @@ func cmdMugit(ts *testscript.TestScript, neg bool, args []string) {
 	if len(args) < 1 {
 		ts.Fatalf("usage: mugit <subcommand> ...")
 	}
-	cmd := exec.Command(mugitBin, append([]string{"-c", configPath}, args...)...)
+	cmd := exec.Command(mugitBin, append([]string{"--config", configPath}, args...)...)
 	cmd.Env = os.Environ()
 	cmd.Stdout = ts.Stdout()
 	cmd.Stderr = ts.Stderr()

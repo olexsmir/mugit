@@ -21,14 +21,12 @@ stdout 'ref: refs/heads/master'
 
 # change head
 mugit repo set-default heady develop
-stderr 'changed repo head repo=heady.git branch=develop' # fix output
 
 exec cat $REPOS/heady.git/HEAD
 stdout 'ref: refs/heads/develop'
 
 # go back to master
 mugit repo set-default heady.git master
-stderr 'changed repo head repo=heady.git branch=master' # fix output
 
 exec cat $REPOS/heady.git/HEAD
 stdout 'ref: refs/heads/master'
@@ -39,7 +37,7 @@ stderr 'failed to open repo'
 
 # no repo provided
 ! mugit repo set-default
-stderr 'no name provided'
+stderr 'Usage: mugit repo set-default'
 
 
 -- file.txt --

@@ -1,4 +1,4 @@
-mugit repo new test-private
+mugit repo new test-private.git
 
 
 exec cat $REPOS/test-private.git/config
@@ -6,14 +6,14 @@ stdout 'private = false'
 
 
 mugit repo private test-private
-stderr 'is_private=true' # fix output
+stdout 'test-private.git is private'
 
 exec cat $REPOS/test-private.git/config
 stdout 'private = true'
 
 
 mugit repo private test-private.git
-stderr 'is_private=false' # fix output
+stdout 'test-private.git is public'
 
 exec cat $REPOS/test-private.git/config
 stdout 'private = false'
@@ -21,8 +21,8 @@ stdout 'private = false'
 
 # missing repo name
 ! mugit repo private
-stderr 'no name provided'
+stderr 'Usage: mugit repo private'
 
 # repo does not exist
 ! mugit repo private nonexistent
-stderr 'failed to open repo'
+stderr 'failed to open repo: repository not found'

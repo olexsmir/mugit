@@ -1,17 +1,16 @@
 mugit repo new desc-repo
 
 mugit repo description desc-repo
-stderr 'description=""' # fix output
+stdout ''
 
 mugit repo description desc-repo 'new test desc'
-stderr 'new_description="new test desc"' # fix output
-
 mugit repo description desc-repo
-stderr 'new_description="new test desc"' # fix output
+stdout 'new test desc'
+
 
 # missing repo name
 ! mugit repo description
-stderr 'no name provided'
+stderr 'Usage: mugit repo description'
 
 # repo does not exist
 ! mugit repo description nonexistent

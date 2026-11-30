@@ -8,7 +8,7 @@ exists $REPOS/new-test-repo.git/refs/
 
 # missing repo name
 ! mugit repo new
-stderr 'no name provided'
+stderr 'Usage: mugit repo new'
 
 # repo already exists
 mugit repo new existing-repo

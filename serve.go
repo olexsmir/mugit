@@ -1,7 +1,8 @@
-package cli
+package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -10,26 +11,31 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/urfave/cli/v3"
-
+	"olexsmir.xyz/mugit/internal/config"
 	"olexsmir.xyz/mugit/internal/handlers"
 	"olexsmir.xyz/mugit/internal/mirror"
 )
 
-func (c *Cli) serveAction(ctx context.Context, cmd *cli.Command) error {
-	httpServer := &http.Server{
-		Addr:    net.JoinHostPort(c.cfg.Server.Host, strconv.Itoa(c.cfg.Server.Port)),
-		Handler: handlers.InitRoutes(c.cfg),
+func serve(configPath string) error {
+	config, err := config.Load(configPath)
+	if err != nil {
+		return fmt.Errorf("failed to load config: %w", err)
 	}
+
+	httpServer := &http.Server{
+		Addr:    net.JoinHostPort(config.Server.Host, strconv.Itoa(config.Server.Port)),
+		Handler: handlers.InitRoutes(config),
+	}
+
+	ctx := context.Background()
 	go func() {
-		slog.Info("starting http server", "host", c.cfg.Server.Host, "port", c.cfg.Server.Port)
+		slog.Info("starting http server", "host", config.Server.Host, "port", config.Server.Port)
 		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			slog.Error("HTTP server error", "err", err)
 		}
 	}()
-
-	if c.cfg.Mirror.Enable {
-		mirrorer := mirror.NewWorker(c.cfg)
+	if config.Mirror.Enable {
+		mirrorer := mirror.NewWorker(config)
 		go func() {
 			slog.Info("starting mirroring worker")
 			if err := mirrorer.Start(ctx); err != nil {

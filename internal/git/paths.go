@@ -7,6 +7,10 @@ import (
 	"olexsmir.xyz/mugit/internal/securejoin"
 )
 
+func Resolve(baseDir, name string) (string, error) {
+	return ResolvePath(baseDir, ResolveName(name))
+}
+
 func ResolveName(name string) string {
 	return strings.TrimSuffix(name, ".git") + ".git"
 }
