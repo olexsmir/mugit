@@ -42,7 +42,7 @@ func (h *handlers) repoFeedHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	repoName := repo.Name()
-	feedLink, err := url.JoinPath("http://", h.c.Meta.Host, repoName)
+	feedLink, err := url.JoinPath("http://", h.c.Host, repoName)
 	if err != nil {
 		h.write500(w, err)
 		return
@@ -65,7 +65,7 @@ func (h *handlers) repoFeedHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for _, branch := range branches {
-		href, _ := url.JoinPath("http://", h.c.Meta.Host, repoName, "tree", branch.Name)
+		href, _ := url.JoinPath("http://", h.c.Host, repoName, "tree", branch.Name)
 		it := rssItemXML{
 			Title: "branch: " + branch.Name,
 			Link:  href,
@@ -81,7 +81,7 @@ func (h *handlers) repoFeedHandler(w http.ResponseWriter, r *http.Request) {
 	tags, err := repo.Tags()
 	if err == nil {
 		for _, tag := range tags {
-			href, _ := url.JoinPath("http://", h.c.Meta.Host, repoName, "tree", tag.Name())
+			href, _ := url.JoinPath("http://", h.c.Host, repoName, "tree", tag.Name())
 			it := rssItemXML{
 				Title:       "tag: " + tag.Name(),
 				Link:        href,
@@ -110,7 +110,7 @@ func (h *handlers) indexFeedHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	feedLink, err := url.JoinPath("http://", h.c.Meta.Host)
+	feedLink, err := url.JoinPath("http://", h.c.Host)
 	if err != nil {
 		h.write500(w, err)
 		return
@@ -119,14 +119,14 @@ func (h *handlers) indexFeedHandler(w http.ResponseWriter, r *http.Request) {
 	feed := rssFeedXML{
 		Version: "2.0",
 		Channel: rssChannelXML{
-			Title:       h.c.Meta.Host,
+			Title:       h.c.Host,
 			Link:        feedLink,
-			Description: h.c.Meta.Description,
+			Description: h.c.Description,
 		},
 	}
 
 	for _, repo := range repos {
-		href, _ := url.JoinPath("http://", h.c.Meta.Host, repo.Name)
+		href, _ := url.JoinPath("http://", h.c.Host, repo.Name)
 		it := rssItemXML{
 			Title:       repo.Name,
 			Link:        href,

@@ -39,7 +39,7 @@ func NewWorker(cfg *config.Config) *Worker {
 }
 
 func (w *Worker) Start(ctx context.Context) error {
-	ticker := time.NewTicker(w.c.Mirror.Interval)
+	ticker := time.NewTicker(w.c.MirrorInterval)
 	defer ticker.Stop()
 
 	for {
@@ -57,7 +57,7 @@ func (w *Worker) Start(ctx context.Context) error {
 }
 
 func (w *Worker) SyncRepo(ctx context.Context, name string) error {
-	path, err := git.ResolvePath(w.c.Repo.Dir, git.ResolveName(name))
+	path, err := git.ResolvePath(w.c.Dir, git.ResolveName(name))
 	if err != nil {
 		return fmt.Errorf("failed to resolve repo path: %w", err)
 	}
@@ -128,8 +128,8 @@ func (w *Worker) syncRepo(ctx context.Context, repo *git.Repo) error {
 	}
 
 	var isUpdated bool
-	if IsGithubRemote(remoteURL) && w.c.Mirror.GithubToken != "" {
-		isUpdated, err = repo.FetchFromGithubWithToken(ctx, w.c.Mirror.GithubToken)
+	if IsGithubRemote(remoteURL) && w.c.MirrorGithubToken != "" {
+		isUpdated, err = repo.FetchFromGithubWithToken(ctx, w.c.MirrorGithubToken)
 	} else {
 		isUpdated, err = repo.Fetch(ctx)
 	}
@@ -154,7 +154,7 @@ func (w *Worker) syncRepo(ctx context.Context, repo *git.Repo) error {
 }
 
 func (w *Worker) findMirrorRepos() ([]*git.Repo, error) {
-	dirs, err := os.ReadDir(w.c.Repo.Dir)
+	dirs, err := os.ReadDir(w.c.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func (w *Worker) findMirrorRepos() ([]*git.Repo, error) {
 		}
 
 		name := dir.Name()
-		path := filepath.Join(w.c.Repo.Dir, filepath.Clean(name))
+		path := filepath.Join(w.c.Dir, filepath.Clean(name))
 		repo, err := git.Open(path, "")
 		if err != nil {
 			slog.Debug("skipping non-git directory", "name", name, "err", err)

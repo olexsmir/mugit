@@ -25,11 +25,11 @@ func TestNewShell(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := &config.Config{SSH: config.SSHConfig{Keys: tt.keys}}
+			cfg := &config.Config{SSHKeys: tt.keys}
 			shell, err := NewShell(cfg)
 			if tt.wantErr == "" {
 				is.Err(t, err, nil)
-				is.Equal(t, len(shell.keys), len(cfg.SSH.Keys))
+				is.Equal(t, len(shell.keys), len(cfg.SSHKeys))
 			} else {
 				is.Err(t, err, tt.wantErr)
 			}
@@ -39,9 +39,7 @@ func TestNewShell(t *testing.T) {
 
 func TestShellParseCommand(t *testing.T) {
 	cfg := &config.Config{
-		SSH: config.SSHConfig{
-			Keys: []string{validKey},
-		},
+		SSHKeys: []string{validKey},
 	}
 
 	shell, err := NewShell(cfg)
@@ -80,7 +78,7 @@ func TestShellParseCommand(t *testing.T) {
 
 func TestShellAuthorizedKeys(t *testing.T) {
 	shell, err := NewShell(&config.Config{
-		SSH: config.SSHConfig{Keys: []string{validKey}},
+		SSHKeys: []string{validKey},
 	})
 	is.Err(t, err, nil)
 
@@ -95,9 +93,9 @@ func TestShellAuthorizedKeys(t *testing.T) {
 
 func TestShellHandleCommand_modt(t *testing.T) {
 	modt := "test modt"
-	shell, err := NewShell(&config.Config{Meta: config.MetaConfig{
+	shell, err := NewShell(&config.Config{
 		Modt: modt,
-	}})
+	})
 	is.Err(t, err, nil)
 
 	var stdout, stderr bytes.Buffer

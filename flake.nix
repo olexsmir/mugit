@@ -14,7 +14,7 @@
             pname = "mugit";
             version = version;
             src = ./.;
-            vendorHash = "sha256-qVvVlS0RgOms6/o6TfGxdQ1DYhr1ouWY7UhAWYN/6ps=";
+            vendorHash = "sha256-dOgQM0e+mr91INfp0n6Ae1ZBfTmW4b6qb7BrZ4CLAnM=";
             ldflags = [ "-s" "-w" "-X main.version=${version}" ];
             nativeCheckInputs = [ pkgs.git ];
             meta = with pkgs.lib; {
@@ -29,11 +29,29 @@
         with lib;
         let
           cfg = config.services.mugit;
-          format = pkgs.formats.yaml { };
-          sshUser = if cfg.config.ssh.user != "" then cfg.config.ssh.user else cfg.user;
-          configFile  = if cfg.configFile != null
+          sshUser = if cfg.ssh-user != "" then cfg.ssh-user else cfg.user;
+          configFile = if cfg.configFile != null
             then cfg.configFile
-            else format.generate "config.yaml" cfg.config;
+            else pkgs.writeText "config.conf" (concatStringsSep "\n" [
+              "bind = \"${cfg.bind}\""
+              "port = ${toString cfg.port}"
+              "dir = \"${cfg.dir}\""
+              "host = \"${cfg.host}\""
+              "title = \"${cfg.title}\""
+              "description = \"${cfg.description}\""
+              "modt = \"${cfg.modt}\""
+              "readmes = ${concatStringsSep ", " (map (readme: "\"${readme}\"") cfg.readmes)}"
+              "ssh = ${if cfg.ssh then "true" else "false"}"
+              "ssh-user = \"${sshUser}\""
+              "ssh-log-file = \"${cfg.ssh-log-file}\""
+              "ssh-key = ${if cfg.ssh-key == [] then "" else concatStringsSep ", " (map (key: "\"${key}\"") cfg.ssh-key)}"
+              "mirror = ${if cfg.mirror then "true" else "false"}"
+              "mirror-interval = \"${cfg.mirror-interval}\""
+              "mirror-github-token = \"${cfg.mirror-github-token}\""
+              "cache-homepage = \"${cfg.cache-homepage}\""
+              "cache-readme = \"${cfg.cache-readme}\""
+              "cache-diff = \"${cfg.cache-diff}\""
+            ] + "\n");
         in {
           options.services.mugit = {
             enable = mkEnableOption "mugit service";
@@ -48,13 +66,13 @@
             exposeCli = mkOption {
               type = types.bool;
               default = false;
-              description = "Whether to expose a mugit CLI wrapper to all system users, runs as the mugit user/group.";
+              description = "Whether to expose a mugit CLI wrapper to all system users. Runs as the mugit user and group.";
             };
 
             configFile = mkOption {
               type = types.nullOr types.path;
               default = null;
-              description = "Path to an existing mugit configuration file. Mutually exclusive with `config`.";
+              description = "Path to an existing mugit configuration file. Mutually exclusive with the configuration generated from the options of this module.";
             };
 
             user = mkOption {
@@ -69,134 +87,103 @@
               description = "Group under which mugit runs.";
             };
 
-            config = mkOption {
-              default = {};
-              description = ''
-                The primary mugit configuration.
-                See [docs](https://github.com/olexsmir/mugit) for possible values.
-              '';
-              example = literalExpression ''
-                {
-                  meta.host = "git.example.org";
-                  repo.dir = "/var/lib/mugit";
-                  ssh = {
-                    enable = true;
-                    host_key = "/var/lib/mugit/key";
-                  };
-                }
-              '';
-              type = types.submodule {
-                options.meta = {
-                  title = mkOption {
-                    type = types.str;
-                    default = "mugit";
-                    description = "Website title";
-                  };
-                  description = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Website description";
-                  };
-                  modt = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "MODT shown on ssh connections";
-                  };
-                  host = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Website CNAME (required)";
-                  };
-                };
-                options.server = {
-                  host = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Host address";
-                  };
-                  port = mkOption {
-                    type = types.port;
-                    default = 8080;
-                    description = "Website port";
-                  };
-                };
-                options.repo = {
-                  dir = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Directory which mugit will scan for repositories (required)";
-                  };
-                  readmes = mkOption {
-                    type = types.listOf types.str;
-                    default = ["README.md" "readme.md" "README.html" "readme.html" "README.txt" "readme.txt" "readme"];
-                    description = "Readme files to look for";
-                  };
-                };
-                options.ssh = {
-                  enable = mkOption {
-                    type = types.bool;
-                    default = false;
-                    description = "Whether to enable SSH git access";
-                  };
-                  user = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "User used for git access. Defaults to the main user option.";
-                  };
-                  host_key = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Path to ssh private key (required if ssh enabled)";
-                  };
-                  keys = mkOption {
-                    type = types.listOf types.str;
-                    default = [];
-                    description = "List of public ssh keys which are allows to do git pushes, and access private repositories";
-                  };
-                  log_file = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "File to write mugit logs (defaults to `repo.dir`/mugit-ssh.log)";
-                  };
-                };
-                options.mirror = {
-                  enable = mkOption {
-                    type = types.bool;
-                    default = false;
-                    description = "Wharever to run mirroring worker";
-                  };
-                  interval = mkOption {
-                    type = types.str;
-                    default = "8h";
-                    description = "Interval in which mirroring will happen";
-                  };
-                  github_token = mkOption {
-                    type = types.str;
-                    default = "";
-                    description = "Github token for pulling from github repos";
-                  };
-                };
-                options.cache = {
-                  home_page = mkOption {
-                    type = types.str;
-                    default = "5m";
-                    description = "For how long index page is cached";
-                  };
-                  readme = mkOption {
-                    type = types.str;
-                    default = "1m";
-                    description = "For how long repos readme is cached";
-                  };
-                };
-              };
+            bind = mkOption {
+              type = types.str;
+              default = "";
+              description = "The address the HTTP server binds to. An empty string means all interfaces";
+            };
+            port = mkOption {
+              type = types.port;
+              default = 8080;
+              description = "The port the HTTP server listens on";
+            };
+            dir = mkOption {
+              type = types.str;
+              default = "";
+              description = "The directory mugit scans for repositories in (required)";
+            };
+            host = mkOption {
+              type = types.str;
+              default = "";
+              description = "The CNAME of the website (required)";
+            };
+            title = mkOption {
+              type = types.str;
+              default = "my mugit";
+              description = "The title of the website";
+            };
+            description = mkOption {
+              type = types.str;
+              default = "";
+              description = "The description of the website";
+            };
+            modt = mkOption {
+              type = types.str;
+              default = "";
+              description = "The MODT shown on SSH connections";
+            };
+            readmes = mkOption {
+              type = types.listOf types.str;
+              default = [ "README.md" "readme.md" "README.html" "readme.html" "README.txt" "readme.txt" "readme" ];
+              description = "The readme files to look for";
+            };
+            ssh = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Whether to enable SSH git access";
+            };
+            ssh-user = mkOption {
+              type = types.str;
+              default = "";
+              description = "The user used for git access. Defaults to the user option.";
+            };
+            ssh-log-file = mkOption {
+              type = types.str;
+              default = "";
+              description = "The file to write mugit logs to (defaults to `<dir>/mugit-ssh.log`)";
+            };
+            ssh-key = mkOption {
+              type = types.listOf types.str;
+              default = [];
+              description = "A list of public SSH keys that are allowed to perform git pushes and access private repositories";
+            };
+            mirror = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Whether to run the mirroring worker";
+            };
+            mirror-interval = mkOption {
+              type = types.str;
+              default = "8h";
+              description = "The interval at which mirroring happens";
+            };
+            mirror-github-token = mkOption {
+              type = types.str;
+              default = "";
+              description = "The GitHub token used for pulling from GitHub repositories";
+            };
+            cache-homepage = mkOption {
+              type = types.str;
+              default = "5m";
+              description = "How long the index page is cached";
+            };
+            cache-readme = mkOption {
+              type = types.str;
+              default = "1m";
+              description = "How long a repository's readme is cached";
+            };
+            cache-diff = mkOption {
+              type = types.str;
+              default = "15m";
+              description = "How long repository commit diffs are cached";
             };
           };
 
           config = mkIf cfg.enable {
             assertions = [
               {
-                assertion = !cfg.config.ssh.enable || (cfg.config.ssh.keys != []);
-                message = "SSH is enabled but no SSH keys provided. Please add keys to services.mugit.config.ssh.keys";
+                assertion = !cfg.ssh || (cfg.ssh-key != []);
+                message = "SSH is enabled but no SSH keys were provided. Please add keys to services.mugit.ssh-key";
               }
             ];
 
@@ -205,12 +192,12 @@
               isSystemUser = true;
               useDefaultShell = true;
               group = cfg.group;
-              home = cfg.config.repo.dir;
+              home = cfg.dir;
               createHome = true;
               description = "mugit service user";
             };
 
-            services.openssh = mkIf cfg.config.ssh.enable {
+            services.openssh = mkIf cfg.ssh {
               enable = true;
               extraConfig = ''
                 Match User ${sshUser}
@@ -222,7 +209,7 @@
               '';
             };
 
-            environment.etc."ssh/mugit_authorized_keys" = mkIf cfg.config.ssh.enable {
+            environment.etc."ssh/mugit_authorized_keys" = mkIf cfg.ssh {
               mode = "0555";
               text = ''
                 #!${pkgs.stdenv.shell}
@@ -262,13 +249,13 @@
             systemd.services.mugit = {
               description = "mugit service";
               wantedBy = [ "multi-user.target" ];
-              after = [ "network.target" ] ++ lib.optionals cfg.config.ssh.enable [ "sshd.service" ];
+              after = [ "network.target" ] ++ lib.optionals cfg.ssh [ "sshd.service" ];
               path = [ pkgs.git ];
               serviceConfig = {
                 Type = "simple";
                 User = cfg.user;
                 Group = cfg.group;
-                WorkingDirectory = cfg.config.repo.dir;
+                WorkingDirectory = cfg.dir;
                 StateDirectory = "mugit";
                 ExecStart = "${cfg.package}/bin/mugit serve --config ${configFile}";
                 Restart = "on-failure";
@@ -277,7 +264,7 @@
                 PrivateTmp = true;
                 ProtectSystem = "strict";
                 ProtectHome = true;
-                ReadWritePaths = [ cfg.config.repo.dir ];
+                ReadWritePaths = [ cfg.dir ];
                 ProtectKernelTunables = true;
                 ProtectKernelModules = true;
                 ProtectControlGroups = true;

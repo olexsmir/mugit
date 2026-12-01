@@ -20,8 +20,8 @@ type Shell struct {
 }
 
 func NewShell(cfg *config.Config) (*Shell, error) {
-	parsedKeys := make([]gossh.PublicKey, len(cfg.SSH.Keys))
-	for i, key := range cfg.SSH.Keys {
+	parsedKeys := make([]gossh.PublicKey, len(cfg.SSHKeys))
+	for i, key := range cfg.SSHKeys {
 		pkey, _, _, _, err := gossh.ParseAuthorizedKey([]byte(key))
 		if err != nil {
 			return nil, err
@@ -38,7 +38,7 @@ func NewShell(cfg *config.Config) (*Shell, error) {
 func (s *Shell) HandleCommand(ctx context.Context, cmd string, stdin io.Reader, stdout, stderr io.Writer) error {
 	// ssh -T `mugit@host`
 	if strings.TrimSpace(cmd) == "" {
-		_, err := fmt.Fprintln(stderr, s.cfg.Meta.Modt)
+		_, err := fmt.Fprintln(stderr, s.cfg.Modt)
 		return err
 	}
 
@@ -47,7 +47,7 @@ func (s *Shell) HandleCommand(ctx context.Context, cmd string, stdin io.Reader, 
 		return s.replyWithGitError(stderr, "access denied: invalid command", err)
 	}
 
-	repoPath, err := git.ResolvePath(s.cfg.Repo.Dir, git.ResolveName(repoName))
+	repoPath, err := git.ResolvePath(s.cfg.Dir, git.ResolveName(repoName))
 	if err != nil {
 		return s.replyWithGitError(stderr, "access denied", err)
 	}
@@ -73,8 +73,8 @@ func (s *Shell) HandleCommand(ctx context.Context, cmd string, stdin io.Reader, 
 		}
 	}
 
-	if s.cfg.Meta.Modt != "" {
-		_, _ = fmt.Fprintln(stderr, s.cfg.Meta.Modt)
+	if s.cfg.Modt != "" {
+		_, _ = fmt.Fprintln(stderr, s.cfg.Modt)
 	}
 
 	switch gitCmd {
@@ -98,7 +98,7 @@ func (s *Shell) HandleCommand(ctx context.Context, cmd string, stdin io.Reader, 
 
 func (s *Shell) AuthorizedKeys(executablePath string) string {
 	var out strings.Builder
-	for _, key := range s.cfg.SSH.Keys {
+	for _, key := range s.cfg.SSHKeys {
 		fmt.Fprintf(&out, `command="%s shell",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty %s`+"\n",
 			executablePath, key)
 	}

@@ -20,7 +20,7 @@ func shell(configPath string, args []string) error {
 	}
 
 	// FIXME: ??? check if SSH_COMMENTION is set
-	if !cfg.SSH.Enable {
+	if !cfg.SSHEnabled {
 		return errSSHDisabled
 	}
 

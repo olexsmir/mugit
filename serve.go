@@ -23,18 +23,18 @@ func serve(configPath string) error {
 	}
 
 	httpServer := &http.Server{
-		Addr:    net.JoinHostPort(config.Server.Host, strconv.Itoa(config.Server.Port)),
+		Addr:    net.JoinHostPort(config.Bind, strconv.Itoa(config.Port)),
 		Handler: handlers.InitRoutes(config),
 	}
 
 	ctx := context.Background()
 	go func() {
-		slog.Info("starting http server", "host", config.Server.Host, "port", config.Server.Port)
+		slog.Info("starting http server", "bind", config.Bind, "port", config.Port)
 		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			slog.Error("HTTP server error", "err", err)
 		}
 	}()
-	if config.Mirror.Enable {
+	if config.MirrorEnabled {
 		mirrorer := mirror.NewWorker(config)
 		go func() {
 			slog.Info("starting mirroring worker")

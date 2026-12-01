@@ -2,6 +2,9 @@
 
 ## 0.4.0 [UNRELEASED]
 
+### Breaking changes
+- Switched to custom config file format. See [`./internal/config/config`](https://git.olexsmir.xyz/mugit/blob/main/internal/config/config) for syntax explanation
+
 ### Feature
 - `mugit doctor` command for auditing mugit install and it's dependencies
 

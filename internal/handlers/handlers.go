@@ -31,9 +31,9 @@ func InitRoutes(cfg *config.Config) http.Handler {
 		ParseFS(web.TemplatesFS, "*"))
 	h := handlers{
 		cfg, tmpls,
-		cache.NewInMemory[[]repoList](cfg.Cache.HomePage),
-		cache.NewInMemory[template.HTML](cfg.Cache.Readme),
-		cache.NewInMemory[*git.NiceDiff](cfg.Cache.Diff),
+		cache.NewInMemory[[]repoList](cfg.CacheHomepage),
+		cache.NewInMemory[template.HTML](cfg.CacheReadme),
+		cache.NewInMemory[*git.NiceDiff](cfg.CacheDiff),
 	}
 
 	mux := http.NewServeMux()

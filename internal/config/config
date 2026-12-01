@@ -1,0 +1,35 @@
+# mugit configuration file syntax:
+# - comments start with #
+# - `key = value` (quotes are optional unleass value has leading/trailing spaces or comments)
+# - lists accept comma-separated values(`a,b,c`)
+# - durations use Go duration syntax(30s, 5m, 8h)
+# - secrets(like mirror-github-token) accept "$env:VAR" or "$file:/abs/path"
+
+bind =        # http server bind address, empty(default) binds all interfaces
+port = 8008   # http server port
+
+dir = /var/lib/mugit  # directory where repositories are stored
+
+title = my my git  # site title shown on the homepage
+description = ""   # site description shown on the homepage
+modt = ""          # message printed to uses on git clone/push, and ssh -T (empty disables)
+
+# ordered list of READMe files rendered on repository pages
+# (repeating assignemnt to array appends) # TODO: reword it
+readmes = readme,readme.txt,README,README.txt
+readmes = readme.md,README.md
+readmes = README.html,readme.html
+
+ssh = false        # enable git over ssh
+ssh-user = git     # linux that owns repos `dir`
+ssh-log-file = ""  # file path for ssh logs(empty defaults to {{dir}}/mugit-ssh.log)
+ssh-key = ssh-ed25519 AAAAA # authorized SSH public key allowed to push and read private repos
+ssh-key = ssh-ed25519 BBBBB # authorized SSH public key allowed to push and read private repos
+
+mirror = false # enable periodic sync of mirrored repos
+mirror-interval = 8h # how often mirrored repos are synced
+mirror-github-token = ""  # github token for mirroring pricate repos/avoiding rate limits(literal, "$env:VAR", or "$file:/abs/path"))
+
+cache-homepage = 5m  # for how long homepage repository list is cached
+cache-readme = 1m    # for how long rendered readmes are cached
+cache-diff = 15m     # for how long commit diffs are cached

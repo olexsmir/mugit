@@ -17,62 +17,41 @@ func TestCheckPort(t *testing.T) {
 }
 
 func TestConfig_Validate(t *testing.T) {
-	tests := []struct {
-		name     string
-		expected any
+	tests := map[string]struct {
 		c        Config
+		expected any
 	}{
-		{
-			name: "minimal",
+		"minimal": {c: Config{Host: "example.com", Dir: t.TempDir()}},
+		"minimal with ssh": {
 			c: Config{
-				Meta: MetaConfig{Host: "example.com"},
-				Repo: RepoConfig{Dir: t.TempDir()},
+				Host:       "example.com",
+				Dir:        t.TempDir(),
+				SSHEnabled: true,
 			},
 		},
-		{
-			name: "minimal with ssh",
-			c: Config{
-				Meta: MetaConfig{Host: "example.com"},
-				Repo: RepoConfig{Dir: t.TempDir()},
-				SSH:  SSHConfig{Enable: true},
-			},
+		"nSSHEnabledset host": {
+			c:        Config{Dir: t.TempDir()},
+			expected: "host is required",
 		},
-		{
-			name:     "not set meta.host",
-			expected: "meta.host is required",
-			c: Config{
-				Repo: RepoConfig{Dir: t.TempDir()},
-			},
+		"invalid host": {
+			c:        Config{Host: "https://example.com", Dir: t.TempDir()},
+			expected: "host shouldn't include protocol",
 		},
-		{
-			name:     "invalid meta.host",
-			expected: "meta.host shouldn't include protocol",
-			c: Config{
-				Meta: MetaConfig{Host: "https://example.com"},
-				Repo: RepoConfig{Dir: t.TempDir()},
-			},
+		"invalid dir": {
+			c:        Config{Host: "example.com", Dir: "nonexistent"},
+			expected: "dir",
 		},
-		{
-			name:     "invalid repo.dir",
-			expected: "repo.dir",
+		"invalid port": {
+			expected: "port",
 			c: Config{
-				Meta: MetaConfig{Host: "example.com"},
-				Repo: RepoConfig{Dir: "nonexistent"},
-			},
-		},
-		{
-			name:     "invalid server port",
-			expected: "server.port",
-			c: Config{
-				Meta:   MetaConfig{Host: "example.com"},
-				Repo:   RepoConfig{Dir: t.TempDir()},
-				Server: ServerConfig{Port: -1},
+				Host: "example.com",
+				Dir:  t.TempDir(),
+				Port: -1,
 			},
 		},
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
 			tt.c.ensureDefaults()
 			err := tt.c.validate()
 			is.Err(t, err, tt.expected)

@@ -1,0 +1,26 @@
+host = git.olexsmir.xyz
+dir = /var/lib/mugit/
+port = 8008
+
+# meta
+title = "my little git server"
+description = "hey kid, come get your free software"
+modt = "Welcome to 🐮 mugit!"
+readmes = readme,readme.txt
+readmes = README.md
+
+# ssh
+ssh = true
+ssh-user = git
+ssh-key = key1
+ssh-key = key2
+
+# mirror
+mirror = true
+mirror-interval = 5h
+mirror-github-token = "very-sercret-token"
+
+# cache
+cache-homepage = 10m
+cache-readme = 1m
+cache-diff = 15m

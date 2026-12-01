@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-
-	"gopkg.in/yaml.v2"
 )
 
 var (
@@ -17,49 +15,29 @@ var (
 	ErrFileNotFound   = errors.New("provided file path is invalid")
 )
 
-type ServerConfig struct {
-	Host string `yaml:"host"`
-	Port int    `yaml:"port"`
-}
-
-type MetaConfig struct {
-	Title       string `yaml:"title"`
-	Description string `yaml:"description"`
-	Host        string `yaml:"host"`
-	Modt        string `yaml:"modt"`
-}
-
-type RepoConfig struct {
-	Dir     string   `yaml:"dir"`
-	Readmes []string `yaml:"readmes"`
-}
-
-type SSHConfig struct {
-	Enable  bool     `yaml:"enable"`
-	User    string   `yaml:"user"`
-	Keys    []string `yaml:"keys"`
-	LogFile string   `yaml:"log_file"`
-}
-
-type MirrorConfig struct {
-	Enable      bool          `yaml:"enable"`
-	Interval    time.Duration `yaml:"interval"`
-	GithubToken string        `yaml:"github_token"`
-}
-
-type CacheConfig struct {
-	HomePage time.Duration `yaml:"home_page"`
-	Readme   time.Duration `yaml:"readme"`
-	Diff     time.Duration `yaml:"diff"`
-}
-
 type Config struct {
-	Server ServerConfig `yaml:"server"`
-	Meta   MetaConfig   `yaml:"meta"`
-	Repo   RepoConfig   `yaml:"repo"`
-	SSH    SSHConfig    `yaml:"ssh"`
-	Mirror MirrorConfig `yaml:"mirror"`
-	Cache  CacheConfig  `yaml:"cache"`
+	Bind string `c:"bind"`
+	Port int    `c:"port"`
+	Dir  string `c:"dir"`
+
+	Host        string   `c:"host"`
+	Title       string   `c:"title"`
+	Description string   `c:"description"`
+	Modt        string   `c:"modt"`
+	Readmes     []string `c:"readmes,rep"`
+
+	SSHEnabled bool     `c:"ssh"`
+	SSHUser    string   `c:"ssh-user"`
+	SSHKeys    []string `c:"ssh-key,rep"`
+	SSHLogFile string   `c:"ssh-log-file"`
+
+	MirrorEnabled     bool          `c:"mirror"`
+	MirrorInterval    time.Duration `c:"mirror-interval"`
+	MirrorGithubToken string        `c:"mirror-github-token"`
+
+	CacheHomepage time.Duration `c:"cache-homepage"`
+	CacheReadme   time.Duration `c:"cache-readme"`
+	CacheDiff     time.Duration `c:"cache-diff"`
 }
 
 func Load(fpath string) (*Config, error) {
@@ -69,11 +47,11 @@ func Load(fpath string) (*Config, error) {
 	}
 
 	var config Config
-	if cerr := yaml.Unmarshal(configBytes, &config); cerr != nil {
+	if cerr := unmarshal(configBytes, &config); cerr != nil {
 		return nil, fmt.Errorf("parsing config: %w", cerr)
 	}
 
-	if config.Repo.Dir, err = filepath.Abs(config.Repo.Dir); err != nil {
+	if config.Dir, err = filepath.Abs(config.Dir); err != nil {
 		return nil, err
 	}
 
@@ -96,9 +74,9 @@ func Load(fpath string) (*Config, error) {
 // 3. /var/lib/mugit/config.yaml
 func PathOrDefault(userPath string) string {
 	return pathOrDefaultWithCandidates(userPath, []string{
-		"./config.yaml",
-		"/etc/mugit.yaml",
-		"/var/lib/mugit/config.yaml",
+		"./config",
+		"/etc/mugit",
+		"/var/lib/mugit/config",
 	})
 }
 
@@ -118,18 +96,18 @@ func pathOrDefaultWithCandidates(path string, candidates []string) string {
 
 func (c *Config) ensureDefaults() {
 	// http
-	if c.Server.Port == 0 {
-		c.Server.Port = 8080
+	if c.Port == 0 {
+		c.Port = 8080
 	}
 
 	// meta
-	if c.Meta.Title == "" {
-		c.Meta.Title = "my mugit"
+	if c.Title == "" {
+		c.Title = "my mugit"
 	}
 
 	// repos
-	if len(c.Repo.Readmes) == 0 {
-		c.Repo.Readmes = []string{
+	if len(c.Readmes) == 0 {
+		c.Readmes = []string{
 			"README.md", "readme.md",
 			"README.html", "readme.html",
 			"README.txt", "readme.txt",
@@ -138,39 +116,39 @@ func (c *Config) ensureDefaults() {
 	}
 
 	// ssh
-	if c.SSH.User == "" {
-		c.SSH.User = "git"
+	if c.SSHUser == "" {
+		c.SSHUser = "git"
 	}
-	if c.SSH.LogFile == "" {
-		c.SSH.LogFile = filepath.Join(c.Repo.Dir, "mugit-ssh.log")
+	if c.SSHLogFile == "" {
+		c.SSHLogFile = filepath.Join(c.Dir, "mugit-ssh.log")
 	}
 
 	// mirroring
-	if c.Mirror.Interval == 0 {
-		c.Mirror.Interval = 8 * time.Hour
+	if c.MirrorInterval == 0 {
+		c.MirrorInterval = 8 * time.Hour
 	}
 
 	// cache
-	if c.Cache.HomePage == 0 {
-		c.Cache.HomePage = 5 * time.Minute
+	if c.CacheHomepage == 0 {
+		c.CacheHomepage = 5 * time.Minute
 	}
 
-	if c.Cache.Readme == 0 {
-		c.Cache.Readme = 1 * time.Minute
+	if c.CacheReadme == 0 {
+		c.CacheReadme = 1 * time.Minute
 	}
 
-	if c.Cache.Diff == 0 {
-		c.Cache.Diff = 15 * time.Minute
+	if c.CacheDiff == 0 {
+		c.CacheDiff = 15 * time.Minute
 	}
 }
 
 func (c *Config) parseValues() error {
-	if c.Mirror.Enable {
-		ghToken, err := parseValue(c.Mirror.GithubToken)
+	if c.MirrorEnabled {
+		ghToken, err := parseValue(c.MirrorGithubToken)
 		if err != nil {
 			return err
 		}
-		c.Mirror.GithubToken = ghToken
+		c.MirrorGithubToken = ghToken
 	}
 	return nil
 }

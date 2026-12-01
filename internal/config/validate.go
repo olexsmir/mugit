@@ -12,25 +12,25 @@ var validUserNameRe = regexp.MustCompile("^[a-z_][a-z0-9_-]{0,31}$")
 func (c Config) validate() error {
 	var errs []error
 
-	if c.Meta.Host == "" {
-		errs = append(errs, errors.New("meta.host is required"))
+	if c.Host == "" {
+		errs = append(errs, errors.New("host is required"))
 	}
 
-	if strings.HasPrefix(c.Meta.Host, "http") {
-		errs = append(errs, errors.New("meta.host shouldn't include protocol"))
+	if strings.HasPrefix(c.Host, "http") {
+		errs = append(errs, errors.New("host shouldn't include protocol"))
 	}
 
-	if !isDirExists(c.Repo.Dir) {
-		errs = append(errs, fmt.Errorf("repo.dir seems to be an invalid path"))
+	if !isDirExists(c.Dir) {
+		errs = append(errs, fmt.Errorf("dir seems to be an invalid path"))
 	}
 
-	if err := checkPort(c.Server.Port); err != nil {
-		errs = append(errs, fmt.Errorf("server.port %w", err))
+	if err := checkPort(c.Port); err != nil {
+		errs = append(errs, fmt.Errorf("port %w", err))
 	}
 
-	if c.SSH.Enable {
-		if !validUserNameRe.MatchString(c.SSH.User) {
-			errs = append(errs, fmt.Errorf("ssh.user must be correct linux user name(^[a-z_][a-z0-9_-]{0,31}$)"))
+	if c.SSHEnabled {
+		if !validUserNameRe.MatchString(c.SSHUser) {
+			errs = append(errs, fmt.Errorf("ssh-user must be correct linux user name(^[a-z_][a-z0-9_-]{0,31}$)"))
 		}
 	}
 

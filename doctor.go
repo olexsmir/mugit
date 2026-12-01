@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"time"
 
 	"olexsmir.xyz/x/semver"
@@ -61,21 +62,21 @@ func doctor(configPath string) error {
 		say(true, "config: ok (%s)", configPath)
 
 		// repo dir
-		switch f, err := os.Stat(cfg.Repo.Dir); {
+		switch f, err := os.Stat(cfg.Dir); {
 		case err != nil:
-			say(false, "repos: %s: %v", cfg.Repo.Dir, err)
+			say(false, "repos: %s: %v", cfg.Dir, err)
 		case !f.IsDir():
-			say(false, "repos: %s is not a directory", cfg.Repo.Dir)
+			say(false, "repos: %s is not a directory", cfg.Dir)
 		default:
-			say(true, "repos: ok (%s)", cfg.Repo.Dir)
+			say(true, "repos: ok (%s)", cfg.Dir)
 		}
 
 		// port
-		if l, err := net.Listen("tcp", fmt.Sprintf(":%d", cfg.Server.Port)); err != nil {
-			say(false, "port: %d unavailable (%v)", cfg.Server.Port, err)
+		if l, err := net.Listen("tcp", net.JoinHostPort(cfg.Bind, strconv.Itoa(cfg.Port))); err != nil {
+			say(false, "port: %d unavailable (%v)", cfg.Port, err)
 		} else {
 			l.Close()
-			say(true, "port: %d ok", cfg.Server.Port)
+			say(true, "port: %d ok", cfg.Port)
 		}
 	}
 

@@ -83,7 +83,7 @@ func repoNew(configPath string, args []string) error {
 		return err
 	}
 
-	path, err := git.Resolve(config.Repo.Dir, name)
+	path, err := git.Resolve(config.Dir, name)
 	if err != nil {
 		return err
 	}
@@ -274,7 +274,7 @@ func loadConfigAndOpenRepo(configPath, repoName, repoRef string) (*config.Config
 		return nil, nil, fmt.Errorf("failed to load config: %w", err)
 	}
 
-	path, err := git.Resolve(config.Repo.Dir, repoName)
+	path, err := git.Resolve(config.Dir, repoName)
 	if err != nil {
 		return config, nil, fmt.Errorf("failed to resolve repo name: %w", err)
 	}

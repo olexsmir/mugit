@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/rogpeppe/go-internal/testscript"
-	"gopkg.in/yaml.v2"
 
 	"olexsmir.xyz/mugit/internal/config"
 	"olexsmir.xyz/mugit/internal/handlers"
@@ -57,41 +56,37 @@ func testMain(m *testing.M) int {
 	httpPort = port
 
 	cfg := &config.Config{
-		Server: config.ServerConfig{
-			Host: "127.0.0.1",
-			Port: httpPort,
-		},
-		Meta: config.MetaConfig{
-			Title: "test mugit",
-			Host:  "localhost",
-			Modt:  "Welcome to test mugit!",
-		},
-		Repo: config.RepoConfig{
-			Dir:     reposDir,
-			Readmes: []string{"README.md"},
-		},
-		SSH:    config.SSHConfig{Enable: true, User: "git"},
-		Mirror: config.MirrorConfig{Enable: false},
-		Cache: config.CacheConfig{
-			HomePage: 0,
-			Readme:   0,
-			Diff:     0,
-		},
+		Bind:          "127.0.0.1",
+		Port:          httpPort,
+		Title:         "test mugit",
+		Host:          "localhost",
+		Modt:          "Welcome to test mugit!",
+		Dir:           reposDir,
+		Readmes:       []string{"README.md"},
+		SSHEnabled:    true,
+		SSHUser:       "git",
+		MirrorEnabled: false,
 	}
 
-	configPath = filepath.Join(tmpDir, "config.yaml")
-	configBytes, err := yaml.Marshal(cfg)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to marshal config: %v\n", err)
-		return 1
-	}
-	if err := os.WriteFile(configPath, configBytes, 0o600); err != nil {
+	configPath = filepath.Join(tmpDir, "mugit.conf")
+	configText := fmt.Sprintf(`bind = %s
+port = %d
+title = %q
+host = %s
+modt = %q
+dir = %s
+readmes = README.md
+ssh = true
+ssh-user = git
+mirror = false
+`, cfg.Bind, cfg.Port, cfg.Title, cfg.Host, cfg.Modt, cfg.Dir)
+	if err := os.WriteFile(configPath, []byte(configText), 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "failed to write config: %v\n", err)
 		return 1
 	}
 
 	httpServer := &http.Server{
-		Addr:    net.JoinHostPort(cfg.Server.Host, strconv.Itoa(cfg.Server.Port)),
+		Addr:    net.JoinHostPort(cfg.Bind, strconv.Itoa(cfg.Port)),
 		Handler: handlers.InitRoutes(cfg),
 	}
 	go func() {

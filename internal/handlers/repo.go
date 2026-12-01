@@ -75,7 +75,7 @@ func (h *handlers) repoIndexHandler(w http.ResponseWriter, r *http.Request) {
 	p := RepoIndex{
 		Desc:    desc,
 		IsEmpty: repo.IsEmpty(),
-		SSHUser: h.c.SSH.User,
+		SSHUser: h.c.SSHUser,
 	}
 
 	if isMirror, merr := repo.IsMirror(); isMirror && merr == nil {
@@ -430,7 +430,7 @@ func (h *handlers) listPublicRepos() ([]repoList, error) {
 		return v, nil
 	}
 
-	dirs, err := os.ReadDir(h.c.Repo.Dir)
+	dirs, err := os.ReadDir(h.c.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -499,7 +499,7 @@ func (h *handlers) renderReadme(r *git.Repo, ref, treePath string) (template.HTM
 	}
 
 	var readmeContents template.HTML
-	for _, readme := range h.c.Repo.Readmes {
+	for _, readme := range h.c.Readmes {
 		fullPath := filepath.Join(treePath, readme)
 		fc, ferr := r.FileContent(fullPath)
 		if ferr != nil {
@@ -547,11 +547,11 @@ func (h handlers) pageData[T any](repo *git.Repo, p T) PageData[T] {
 		P:        p,
 		RepoName: name,
 		Meta: Meta{
-			Title:       h.c.Meta.Title,
-			Description: h.c.Meta.Description,
-			Host:        h.c.Meta.Host,
+			Title:       h.c.Title,
+			Description: h.c.Description,
+			Host:        h.c.Host,
 			GoMod:       gomod,
-			SSHEnabled:  h.c.SSH.Enable,
+			SSHEnabled:  h.c.SSHEnabled,
 			IsEmpty:     empty,
 		},
 	}

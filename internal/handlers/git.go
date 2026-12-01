@@ -115,7 +115,7 @@ func (h *handlers) gitError(w http.ResponseWriter, code int, msg string) {
 
 func (h *handlers) openPublicRepo(name, ref string) (*git.Repo, error) {
 	name = git.ResolveName(name)
-	path, err := git.ResolvePath(h.c.Repo.Dir, name)
+	path, err := git.ResolvePath(h.c.Dir, name)
 	if err != nil {
 		return nil, err
 	}

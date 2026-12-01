@@ -11,8 +11,7 @@ require (
 	gitlab.com/staticnoise/goldmark-callout v0.0.0-20240609120641-6366b799e4ab
 	golang.org/x/crypto v0.48.0
 	golang.org/x/sync v0.19.0
-	gopkg.in/yaml.v2 v2.4.0
-	olexsmir.xyz/x v0.4.0
+ 	olexsmir.xyz/x v0.4.0
 )
 
 require (
