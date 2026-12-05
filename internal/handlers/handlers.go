@@ -38,13 +38,11 @@ func InitRoutes(cfg *config.Config) http.Handler {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", h.indexHandler)
-	mux.HandleFunc("GET /index.xml", h.indexFeedHandler)
 	mux.HandleFunc("GET /static/{file}", h.serveStaticHandler)
 	mux.HandleFunc("GET /{name}/{$}", h.repoIndexHandler)
 	mux.HandleFunc("GET /{name}/info/refs", h.infoRefsHandler)
 	mux.HandleFunc("POST /{name}/git-upload-pack", h.uploadPackHandler)
 	mux.HandleFunc("POST /{name}/git-receive-pack", h.receivePackHandler)
-	mux.HandleFunc("GET /{name}/feed/{$}", h.repoFeedHandler)
 	mux.HandleFunc("GET /{name}/tree/{ref}/{rest...}", h.repoTreeHandler)
 	mux.HandleFunc("GET /{name}/blob/{ref}/{rest...}", h.fileContentsHandler)
 	mux.HandleFunc("GET /{name}/raw/{ref}/{rest...}", h.rawFileContentsHandler)
@@ -53,6 +51,10 @@ func InitRoutes(cfg *config.Config) http.Handler {
 	mux.HandleFunc("GET /{name}/compare/{ref1}/{ref2}", h.compareHandler)
 	mux.HandleFunc("GET /{name}/refs/{$}", h.refsHandler)
 	mux.HandleFunc("GET /{name}/archive/{ref}", h.archiveHandler)
+	if cfg.FeedsEnabled {
+		mux.HandleFunc("GET /index.xml", h.indexFeedHandler)
+		mux.HandleFunc("GET /{name}/feed/{$}", h.repoFeedHandler)
+	}
 
 	handler := h.recoverMiddleware(mux)
 	return h.loggingMiddleware(handler)

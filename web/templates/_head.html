@@ -8,8 +8,10 @@
   <meta name="go-import" content="{{.Meta.Host}}/{{.RepoName}} git https://{{.Meta.Host}}/{{.RepoName}}">
   {{ end }}
 
+  {{ if .Meta.FeedsEnabled }}
   <link ref="alternate" type="application/rss" href="https://{{.Meta.Host}}/index.xml">
-  {{ if .RepoName }}
+  {{ end }}
+  {{ if and .RepoName .Meta.FeedsEnabled }}
   <link ref="alternate" type="application/rss" href="https://{{.Meta.Host}}/{{.RepoName}}/feed">
   {{ end }}
 {{ end }}

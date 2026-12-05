@@ -13,6 +13,7 @@ dir = /var/lib/mugit  # directory where repositories are stored
 title = my my git  # site title shown on the homepage
 description = ""   # site description shown on the homepage
 modt = ""          # message printed to uses on git clone/push, and ssh -T (empty disables)
+feeds = true       # enable atom feeds for repos (enabled by default)
 
 # ordered list of READMe files rendered on repository pages
 # (repeating assignemnt to array appends) # TODO: reword it

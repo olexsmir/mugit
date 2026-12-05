@@ -24,6 +24,12 @@ func unmarshal(in []byte, out any) error {
 		return err
 	}
 
+	for _, spec := range fields {
+		if spec.defaultTrue {
+			spec.val.SetBool(true)
+		}
+	}
+
 	seen := make(map[string]bool, len(fields))
 	lines := strings.SplitSeq(string(in), "\n")
 	lineNum := 0
@@ -62,8 +68,9 @@ func unmarshal(in []byte, out any) error {
 }
 
 type fieldSpec struct {
-	val        reflect.Value
-	repeatable bool
+	val         reflect.Value
+	repeatable  bool
+	defaultTrue bool
 }
 
 func collectFields(sv reflect.Value) (map[string]fieldSpec, error) {
@@ -86,7 +93,7 @@ func collectFields(sv reflect.Value) (map[string]fieldSpec, error) {
 		}
 
 		fv := sv.Field(i)
-		repeatable := false
+		repeatable, defaultTrue := false, false
 		if hasOpts {
 			for opt := range strings.SplitSeq(opts, ",") {
 				switch opt {
@@ -95,6 +102,11 @@ func collectFields(sv reflect.Value) (map[string]fieldSpec, error) {
 						return nil, fmt.Errorf("field %s: repeatable option requires slice type", sf.Name)
 					}
 					repeatable = true
+				case "true":
+					if fv.Kind() != reflect.Bool {
+						return nil, fmt.Errorf("field %s: true option requires bool type", sf.Name)
+					}
+					defaultTrue = true
 				default:
 					return nil, fmt.Errorf("field %s: unknown conf tag option %q", sf.Name, opt)
 				}
@@ -102,8 +114,9 @@ func collectFields(sv reflect.Value) (map[string]fieldSpec, error) {
 		}
 
 		fields[name] = fieldSpec{
-			val:        fv,
-			repeatable: repeatable,
+			val:         fv,
+			repeatable:  repeatable,
+			defaultTrue: defaultTrue,
 		}
 	}
 	return fields, nil

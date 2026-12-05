@@ -20,11 +20,12 @@ type Config struct {
 	Port int    `c:"port"`
 	Dir  string `c:"dir"`
 
-	Host        string   `c:"host"`
-	Title       string   `c:"title"`
-	Description string   `c:"description"`
-	Modt        string   `c:"modt"`
-	Readmes     []string `c:"readmes,rep"`
+	Host         string   `c:"host"`
+	Title        string   `c:"title"`
+	Description  string   `c:"description"`
+	Modt         string   `c:"modt"`
+	Readmes      []string `c:"readmes,rep"`
+	FeedsEnabled bool     `c:"feeds,true"`
 
 	SSHEnabled bool     `c:"ssh"`
 	SSHUser    string   `c:"ssh-user"`

@@ -9,66 +9,7 @@ import (
 	"olexsmir.xyz/x/is"
 )
 
-func TestUnmarshal_RepeatableAndArrays(t *testing.T) {
-	type target struct {
-		Keys  []string `c:"key,rep"`
-		Items []string `c:"items"`
-	}
-
-	tests := map[string]struct {
-		input       string
-		keys, items []string
-	}{
-		"empty slice values": {input: "key =\nitems = # comment\n"},
-		"repeated lines": {
-			input: "key = key1\nkey = key2\n",
-			keys:  []string{"key1", "key2"},
-		},
-		"comma separated": {
-			input: "key = key1,key2\n",
-			keys:  []string{"key1", "key2"},
-		},
-		"comma separated with spaces": {
-			input: "key = key1, key2\n",
-			keys:  []string{"key1", "key2"},
-		},
-		"mixed repeatable and comma separated": {
-			input: "key = key1\nkey = key2,key3\n",
-			keys:  []string{"key1", "key2", "key3"},
-		},
-		"quoted items with commas and hashes": {
-			input: "key = \"ssh-ed25519 AAAA,1 user#host\", 'key2,b' # comment\n",
-			keys:  []string{"ssh-ed25519 AAAA,1 user#host", "key2,b"},
-		},
-		"non-repeatable slice with spaces and trailing comma": {
-			input: "items = one, two , three,\n",
-			items: []string{"one", "two", "three"},
-		},
-	}
-	for name, tt := range tests {
-		t.Run(name, func(t *testing.T) {
-			var got target
-			err := unmarshal([]byte(tt.input), &got)
-			is.Err(t, err, nil)
-			is.Equal(t, tt.keys, got.Keys)
-			is.Equal(t, tt.items, got.Items)
-		})
-	}
-}
-
 func TestUnmarshal_ValuesAndComments(t *testing.T) {
-	type target struct {
-		Host        string   `c:"host"`
-		Port        int      `c:"port"`
-		Title       string   `c:"title"`
-		Description string   `c:"description"`
-		Tag         string   `c:"tag"`
-		Enabled     bool     `c:"enabled"`
-		Keys        []string `c:"key,rep"`
-		EmptyQuoted string   `c:"empty-quoted"`
-		EmptyRaw    string   `c:"empty-raw"`
-	}
-
 	input := "" +
 		"# leading comment\r\n" +
 		"\r\n" +
@@ -78,9 +19,33 @@ func TestUnmarshal_ValuesAndComments(t *testing.T) {
 		"description = 'single \\'quoted\\' \\\\ literal \\n'\r\n" +
 		"tag = foo#bar\r\n" +
 		"enabled = true\r\n" +
+		"overridden = false\r\n" +
 		"key = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI== user@host\r\n" +
+		"key = key2,key3\r\n" +
+		"items = one, two , three,\r\n" +
+		"empty-key =\r\n" +
+		"empty-items = # comment\r\n" +
+		"quoted-key = \"ssh-ed25519 AAAA,1 user#host\", 'key2,b' # comment\r\n" +
 		"empty-quoted = \"\"\r\n" +
 		"empty-raw =\r\n"
+
+	type target struct {
+		Host        string   `c:"host"`
+		Port        int      `c:"port"`
+		Title       string   `c:"title"`
+		Description string   `c:"description"`
+		Tag         string   `c:"tag"`
+		Enabled     bool     `c:"enabled"`
+		DefaultOn   bool     `c:"default-on,true"`
+		Overridden  bool     `c:"overridden,true"`
+		Keys        []string `c:"key,rep"`
+		Items       []string `c:"items"`
+		EmptyKeys   []string `c:"empty-key,rep"`
+		EmptyItems  []string `c:"empty-items"`
+		QuotedKeys  []string `c:"quoted-key"`
+		EmptyQuoted string   `c:"empty-quoted"`
+		EmptyRaw    string   `c:"empty-raw"`
+	}
 
 	var got target
 	err := unmarshal([]byte(input), &got)
@@ -92,7 +57,13 @@ func TestUnmarshal_ValuesAndComments(t *testing.T) {
 	is.Equal(t, `single 'quoted' \ literal \n`, got.Description)
 	is.Equal(t, "foo#bar", got.Tag)
 	is.Equal(t, true, got.Enabled)
-	is.Equal(t, []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI== user@host"}, got.Keys)
+	is.Equal(t, true, got.DefaultOn)
+	is.Equal(t, false, got.Overridden)
+	is.Equal(t, []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI== user@host", "key2", "key3"}, got.Keys)
+	is.Equal(t, []string{"one", "two", "three"}, got.Items)
+	is.Equal(t, []string(nil), got.EmptyKeys)
+	is.Equal(t, []string(nil), got.EmptyItems)
+	is.Equal(t, []string{"ssh-ed25519 AAAA,1 user#host", "key2,b"}, got.QuotedKeys)
 	is.Equal(t, "", got.EmptyQuoted)
 	is.Equal(t, "", got.EmptyRaw)
 }
@@ -107,62 +78,20 @@ func TestUnmarshal_Errors(t *testing.T) {
 	}
 
 	tests := map[string]struct{ input, err string }{
-		"missing equals": {
-			input: "name example.com\n",
-			err:   "missing '='",
-		},
-		"empty key": {
-			input: "= value\n",
-			err:   "empty key",
-		},
-		"unknown key": {
-			input: "unknown-key = 123\n",
-			err:   `unknown key "unknown-key"`,
-		},
-		"duplicate non-repeatable scalar": {
-			input: "name = a\nname = b\n",
-			err:   `duplicate key "name"`,
-		},
-		"duplicate non-repeatable slice": {
-			input: "items = a\nitems = b\n",
-			err:   `duplicate key "items"`,
-		},
-		"invalid int": {
-			input: "port = notanint\n",
-			err:   "line 1 (port):",
-		},
-		"empty int": {
-			input: "port =\n",
-			err:   "line 1 (port):",
-		},
-		"invalid bool": {
-			input: "enabled = maybe\n",
-			err:   "line 1 (enabled):",
-		},
-		"invalid duration": {
-			input: "interval = 5x\n",
-			err:   "line 1 (interval):",
-		},
-		"unterminated double quote": {
-			input: "name = \"unterminated\n",
-			err:   "unterminated quote",
-		},
-		"unterminated single quote": {
-			input: "name = 'unterminated\n",
-			err:   "unterminated quote",
-		},
-		"invalid escape sequence": {
-			input: "name = \"bad\\q\"\n",
-			err:   `invalid escape sequence \q`,
-		},
-		"trailing characters after quote": {
-			input: "name = \"ok\" junk\n",
-			err:   "unexpected character",
-		},
-		"trailing characters after quoted array element": {
-			input: "items = \"a\" \"b\"\n",
-			err:   "unexpected character",
-		},
+		"missing equals":                                 {input: "name example.com\n", err: "missing '='"},
+		"empty key":                                      {input: "= value\n", err: "empty key"},
+		"unknown key":                                    {input: "unknown-key = 123\n", err: `unknown key "unknown-key"`},
+		"duplicate non-repeatable scalar":                {input: "name = a\nname = b\n", err: `duplicate key "name"`},
+		"duplicate non-repeatable slice":                 {input: "items = a\nitems = b\n", err: `duplicate key "items"`},
+		"invalid int":                                    {input: "port = notanint\n", err: "line 1 (port):"},
+		"empty int":                                      {input: "port =\n", err: "line 1 (port):"},
+		"invalid bool":                                   {input: "enabled = maybe\n", err: "line 1 (enabled):"},
+		"invalid duration":                               {input: "interval = 5x\n", err: "line 1 (interval):"},
+		"unterminated double quote":                      {input: "name = \"unterminated\n", err: "unterminated quote"},
+		"unterminated single quote":                      {input: "name = 'unterminated\n", err: "unterminated quote"},
+		"invalid escape sequence":                        {input: "name = \"bad\\q\"\n", err: `invalid escape sequence \q`},
+		"trailing characters after quote":                {input: "name = \"ok\" junk\n", err: "unexpected character"},
+		"trailing characters after quoted array element": {input: "items = \"a\" \"b\"\n", err: "unexpected character"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -216,6 +145,11 @@ func TestUnmarshal_CustomStructs(t *testing.T) {
 			A string `c:"a,unknown"`
 		}
 		is.Err(t, unmarshal([]byte(""), &badOption{}), "unknown conf tag option")
+
+		type trueNonBool struct {
+			A string `c:"a,true"`
+		}
+		is.Err(t, unmarshal([]byte(""), &trueNonBool{}), "true option requires bool type")
 
 		type dupTag struct {
 			A, B string `c:"dup"`

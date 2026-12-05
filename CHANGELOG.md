@@ -3,10 +3,11 @@
 ## 0.4.0 [UNRELEASED]
 
 ### Breaking changes
-- Switched to custom config file format. See [`./internal/config/config`](https://git.olexsmir.xyz/mugit/blob/main/internal/config/config) for syntax explanation
+- Switched to custom config file format. See [`./internal/config/config`](https://git.olexsmir.xyz/mugit/blob/main/internal/config/config) for syntax explanation.
 
 ### Feature
-- `mugit doctor` command for auditing mugit install and it's dependencies
+- `mugit doctor` command for auditing mugit install and it's dependencies.
+- RSS feeds are now opt-out, set `feeds = false` in config to disable feeds.
 
 ## 0.3.0
 

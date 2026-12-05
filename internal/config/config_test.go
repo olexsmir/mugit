@@ -100,6 +100,7 @@ func TestConfig_Testdata(t *testing.T) {
 		Description:       "hey kid, come get your free software",
 		Modt:              "Welcome to 🐮 mugit!",
 		Readmes:           []string{"readme", "readme.txt", "README.md"},
+		FeedsEnabled:      true,
 		SSHEnabled:        true,
 		SSHUser:           "git",
 		SSHKeys:           []string{"key1", "key2"},
@@ -145,4 +146,5 @@ func TestLoad(t *testing.T) {
 	is.Equal(t, 5*time.Minute, cfg.CacheHomepage)
 	is.Equal(t, 1*time.Minute, cfg.CacheReadme)
 	is.Equal(t, 15*time.Minute, cfg.CacheDiff)
+	is.Equal(t, true, cfg.FeedsEnabled)
 }

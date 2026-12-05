@@ -18,12 +18,13 @@ import (
 )
 
 type Meta struct {
-	Title       string
-	Description string
-	Host        string
-	IsEmpty     bool
-	GoMod       bool
-	SSHEnabled  bool
+	Title        string
+	Description  string
+	Host         string
+	IsEmpty      bool
+	GoMod        bool
+	FeedsEnabled bool
+	SSHEnabled   bool
 }
 
 type RepoBase struct {
@@ -547,12 +548,13 @@ func (h handlers) pageData[T any](repo *git.Repo, p T) PageData[T] {
 		P:        p,
 		RepoName: name,
 		Meta: Meta{
-			Title:       h.c.Title,
-			Description: h.c.Description,
-			Host:        h.c.Host,
-			GoMod:       gomod,
-			SSHEnabled:  h.c.SSHEnabled,
-			IsEmpty:     empty,
+			Title:        h.c.Title,
+			Description:  h.c.Description,
+			Host:         h.c.Host,
+			GoMod:        gomod,
+			FeedsEnabled: h.c.FeedsEnabled,
+			SSHEnabled:   h.c.SSHEnabled,
+			IsEmpty:      empty,
 		},
 	}
 }
