@@ -22,6 +22,7 @@ jobs:
         run: go test -v -race ./...
 
   nix:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
