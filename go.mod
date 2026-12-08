@@ -1,6 +1,6 @@
 module olexsmir.xyz/mugit
 
-go 1.27.0
+go 1.27.4
 
 require (
 	github.com/bluekeyes/go-gitdiff v0.8.1
