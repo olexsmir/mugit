@@ -15,6 +15,7 @@ import (
 	"olexsmir.xyz/x/semver"
 
 	"olexsmir.xyz/mugit/internal/config"
+	"olexsmir.xyz/mugit/internal/ssh"
 )
 
 var gitVersionRe = regexp.MustCompile(`git version (\d+\.\d+(?:\.\d+)?)`)
@@ -77,6 +78,16 @@ func doctor(configPath string) error {
 		} else {
 			l.Close()
 			say(true, "port: %d ok", cfg.Port)
+		}
+	}
+
+	// ssh keys are correct
+	if cfg.SSHEnabled {
+		_, err := ssh.NewShell(cfg)
+		if err != nil {
+			say(false, "ssh: %v", err)
+		} else {
+			say(true, "ssh: ok")
 		}
 	}
 
