@@ -54,10 +54,10 @@ Run 'mugit repo <command> -h' for details.
 
 func repoNew(configPath string, args []string) error {
 	flags := flag.NewFlagSet("repo new", flag.ContinueOnError)
-	description := flags.String("description", "", "repository description")
+	description := flags.StringShort("description", "d", "", "repository description")
 	defaultBranch := flags.String("default", "", "default branch")
-	mirrorURL := flags.String("mirror", "", "remote URL(http/https only) to mirror from")
-	private := flags.Bool("private", false, "mark repository as private")
+	mirrorURL := flags.StringShort("mirror", "m", "", "remote URL(http/https only) to mirror from")
+	private := flags.BoolShort("private", "p", false, "mark repository as private")
 	flags.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: mugit repo new <repo.git> [flags]\n\n")
 		flags.PrintDefaults()
@@ -127,9 +127,7 @@ func repoNew(configPath string, args []string) error {
 
 func repoDescription(configPath string, args []string) error {
 	flags := flag.NewFlagSet("repo description", flag.ExitOnError)
-	flags.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: mugit repo description <repo.git> <description>\n")
-	}
+	flags.Usage = func() { fmt.Fprintf(os.Stderr, "Usage: mugit repo description <repo.git> <description>\n") }
 	flags.Parse(args)
 	if n := flags.NArg(); n < 1 || n > 2 {
 		flags.Usage()
@@ -164,9 +162,7 @@ func repoDescription(configPath string, args []string) error {
 
 func repoPrivate(configPath string, args []string) error {
 	flags := flag.NewFlagSet("repo private", flag.ExitOnError)
-	flags.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: mugit repo private <repo.git>\n")
-	}
+	flags.Usage = func() { fmt.Fprintf(os.Stderr, "Usage: mugit repo private <repo.git>\n") }
 	flags.Parse(args)
 	if flags.NArg() != 1 {
 		flags.Usage()
@@ -199,9 +195,7 @@ func repoPrivate(configPath string, args []string) error {
 
 func repoSetDefault(configPath string, args []string) error {
 	flags := flag.NewFlagSet("repo set-default", flag.ExitOnError)
-	flags.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: mugit repo set-default <repo.git> <branch>\n")
-	}
+	flags.Usage = func() { fmt.Fprintf(os.Stderr, "Usage: mugit repo set-default <repo.git> <branch>\n") }
 	flags.Parse(args)
 	if n := flags.NArg(); n < 1 || n > 2 {
 		flags.Usage()
@@ -236,9 +230,7 @@ func repoSetDefault(configPath string, args []string) error {
 
 func repoSync(configPath string, args []string) error {
 	flags := flag.NewFlagSet("repo sync", flag.ExitOnError)
-	flags.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: mugit sync <repo.git>\n")
-	}
+	flags.Usage = func() { fmt.Fprintf(os.Stderr, "Usage: mugit sync <repo.git>\n") }
 	flags.Parse(args)
 	if flags.NArg() != 1 {
 		flags.Usage()
