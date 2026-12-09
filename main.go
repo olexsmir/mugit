@@ -14,7 +14,7 @@ import (
 var mugitVersion = "develop"
 
 func main() {
-	cfgPath := flag.String("config", "c", "path to configfile")
+	cfgPath := flag.StringShort("config", "c", "", "path to configfile")
 	flag.Usage = usage
 	flag.SetInterspersed(false)
 	flag.Parse()
